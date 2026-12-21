@@ -28,6 +28,8 @@ class Main {
                     case 1: exercise1(); break;
                     case 2: exercise2(); break;
                     case 3: exercise3(); break;
+                    case 4: exercise4(); break;
+                    case 5: exercise5(); break;
                     default: return;
                 }
             } catch(IOException e) {
@@ -42,13 +44,14 @@ class Main {
         System.out.println("Wciśnij:");
         System.out.println("1 - aby dodać studenta");
         System.out.println("2 - aby wypisać wszystkich studentów");
-        System.out.println("3 - aby wyszukać studenta po imieniu");
+        System.out.println("3 - aby wyszukać studenta po numerze albumu");
+        System.out.println("4 - aby usunąć studenta po numerze albumu");
+        System.out.println("5 - aby zaktualizować dane studenta po numerze albumu");
         System.out.println("0 - aby wyjść z programu");
         return scan.nextInt();
     }
 
     public static String ReadName() throws WrongStudentName {
-        scan.nextLine();
         System.out.println("Podaj imię: ");
         String name = scan.nextLine();
         if(name.contains(" "))
@@ -58,13 +61,20 @@ class Main {
     }
 
     public static void exercise1() throws IOException, WrongStudentName {
+        scan.nextLine();
+        System.out.println("Podaj numer albumu: ");
+        var albumNumber = scan.nextLine();
         var name = ReadName();
+        System.out.println("Podaj nazwisko: ");
+        var lastName = scan.nextLine();
         System.out.println("Podaj wiek: ");
         var age = scan.nextInt();
         scan.nextLine();
-        System.out.println("Podaj datę urodzenia DD-MM-YYYY");
+        System.out.println("Podaj datę urodzenia YYYY-MM-DD");
         var date = scan.nextLine();
-        (new Service()).addStudent(new Student(name, age, date));
+        if(!(new Service()).addStudent(new Student(albumNumber, name, lastName, age, date))) {
+            System.out.println("Student o podanym numerze albumu już istnieje!");
+        }
     }
 
     public static void exercise2() throws IOException {
@@ -76,14 +86,44 @@ class Main {
 
     public static void exercise3() throws IOException {
         scan.nextLine();
-        System.out.println("Podaj imię: ");
-        var name = scan.nextLine();
-        var wanted = (new Service()).findStudentByName(name);
+        System.out.println("Podaj numer albumu: ");
+        var albumNumber = scan.nextLine();
+        var wanted = (new Service()).findStudentByAlbumNumber(albumNumber);
         if(wanted == null)
             System.out.println("Nie znaleziono...");
         else {
             System.out.println("Znaleziono: ");
             System.out.println(wanted.ToString());
         }
+    }
+
+    public static void exercise4() throws IOException {
+        scan.nextLine();
+        System.out.println("Podaj numer albumu do usunięcia: ");
+        var albumNumber = scan.nextLine();
+        if((new Service()).removeStudentByAlbumNumber(albumNumber))
+            System.out.println("Usunięto studenta.");
+        else
+            System.out.println("Nie znaleziono...");
+    }
+
+    public static void exercise5() throws IOException, WrongStudentName {
+        scan.nextLine();
+        System.out.println("Podaj numer albumu do aktualizacji: ");
+        var albumNumber = scan.nextLine();
+        if((new Service()).findStudentByAlbumNumber(albumNumber) == null) {
+            System.out.println("Nie znaleziono...");
+            return;
+        }
+        var name = ReadName();
+        System.out.println("Podaj nowe nazwisko: ");
+        var lastName = scan.nextLine();
+        System.out.println("Podaj nowy wiek: ");
+        var age = scan.nextInt();
+        scan.nextLine();
+        System.out.println("Podaj nową datę urodzenia YYYY-MM-DD");
+        var date = scan.nextLine();
+        (new Service()).updateStudent(new Student(albumNumber, name, lastName, age, date));
+        System.out.println("Zaktualizowano dane studenta.");
     }
 }
