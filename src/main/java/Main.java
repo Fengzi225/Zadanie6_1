@@ -13,6 +13,8 @@ Poniższe zadania będą się sprowadzały do modyfikacji bazowego kodu. Proces 
 //Niepoprawny wiek – gdy jest mniejszy od 0 lub większy niż 100. Niepoprawna data urodzenia – gdy nie jest zapisana w formacie DD-MM-YYYY, np. 28-02-2023.
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 class WrongStudentName extends Exception { }
@@ -33,7 +35,7 @@ class Main {
                     default: return;
                 }
             } catch(IOException e) {
-
+                System.out.println("Błąd operacji na pliku.");
             } catch(WrongStudentName e) {
                 System.out.println("Błędne imię studenta!");
             }
@@ -51,30 +53,100 @@ class Main {
         return scan.nextInt();
     }
 
-    public static String ReadName() throws WrongStudentName {
-        System.out.println("Podaj imię: ");
-        String name = scan.nextLine();
-        if(name.contains(" "))
-            throw new WrongStudentName();
+    // --- Metody walidujące (Commit6_1.2) ---
 
-        return name;
+    public static String ReadAlbumNumber() throws IOException {
+        while(true) {
+            try {
+                System.out.println("Podaj numer albumu: ");
+                String albumNumber = scan.nextLine();
+                if(albumNumber.isBlank())
+                    throw new IllegalArgumentException("Numer albumu nie może być pusty.");
+                if((new Service()).findStudentByAlbumNumber(albumNumber) != null)
+                    throw new IllegalArgumentException("Student o podanym numerze albumu już istnieje.");
+                return albumNumber;
+            } catch(IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
+
+    public static String ReadName() {
+        while(true) {
+            try {
+                System.out.println("Podaj imię: ");
+                String name = scan.nextLine();
+                if(name.isBlank())
+                    throw new IllegalArgumentException("Imię nie może być puste.");
+                if(name.contains(" "))
+                    throw new IllegalArgumentException("Imię nie może zawierać spacji.");
+                return name;
+            } catch(IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    public static String ReadLastName() {
+        while(true) {
+            try {
+                System.out.println("Podaj nazwisko: ");
+                String lastName = scan.nextLine();
+                if(lastName.isBlank())
+                    throw new IllegalArgumentException("Nazwisko nie może być puste.");
+                if(lastName.contains(" "))
+                    throw new IllegalArgumentException("Nazwisko nie może zawierać spacji.");
+                return lastName;
+            } catch(IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    public static int ReadAge() {
+        while(true) {
+            try {
+                System.out.println("Podaj wiek (16-100): ");
+                int age = Integer.parseInt(scan.nextLine());
+                if(age < 16 || age > 100)
+                    throw new IllegalArgumentException("Niepoprawny wiek. Wiek musi być z przedziału 16-100.");
+                return age;
+            } catch(NumberFormatException e) {
+                System.out.println("Oczekiwano liczby całkowitej.");
+            } catch(IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    public static String ReadDate() {
+        while(true) {
+            try {
+                System.out.println("Podaj datę urodzenia (YYYY-MM-DD): ");
+                String dateText = scan.nextLine();
+                if(!dateText.matches("\\d{4}-\\d{2}-\\d{2}"))
+                    throw new IllegalArgumentException("Niepoprawny format daty. Wymagany format: YYYY-MM-DD.");
+                LocalDate.parse(dateText);
+                return dateText;
+            } catch(DateTimeParseException e) {
+                System.out.println("Niepoprawna data.");
+            } catch(IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    // --- Opcje menu ---
 
     public static void exercise1() throws IOException, WrongStudentName {
         scan.nextLine();
-        System.out.println("Podaj numer albumu: ");
-        var albumNumber = scan.nextLine();
+        var albumNumber = ReadAlbumNumber();
         var name = ReadName();
-        System.out.println("Podaj nazwisko: ");
-        var lastName = scan.nextLine();
-        System.out.println("Podaj wiek: ");
-        var age = scan.nextInt();
-        scan.nextLine();
-        System.out.println("Podaj datę urodzenia YYYY-MM-DD");
-        var date = scan.nextLine();
-        if(!(new Service()).addStudent(new Student(albumNumber, name, lastName, age, date))) {
-            System.out.println("Student o podanym numerze albumu już istnieje!");
-        }
+        var lastName = ReadLastName();
+        var age = ReadAge();
+        var date = ReadDate();
+        (new Service()).addStudent(new Student(albumNumber, name, lastName, age, date));
+        System.out.println("Dodano studenta.");
     }
 
     public static void exercise2() throws IOException {
@@ -116,13 +188,9 @@ class Main {
             return;
         }
         var name = ReadName();
-        System.out.println("Podaj nowe nazwisko: ");
-        var lastName = scan.nextLine();
-        System.out.println("Podaj nowy wiek: ");
-        var age = scan.nextInt();
-        scan.nextLine();
-        System.out.println("Podaj nową datę urodzenia YYYY-MM-DD");
-        var date = scan.nextLine();
+        var lastName = ReadLastName();
+        var age = ReadAge();
+        var date = ReadDate();
         (new Service()).updateStudent(new Student(albumNumber, name, lastName, age, date));
         System.out.println("Zaktualizowano dane studenta.");
     }
